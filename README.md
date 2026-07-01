@@ -43,6 +43,25 @@
 
 说明：模型权重、训练输出和比赛数据未上传到仓库，仓库仅保留源代码和实验说明。
 
+## 模型迭代与优化过程
+
+本项目不是一次训练得到最终结果，而是保留了从 baseline 到最终 RoBERTa 深度学习方案的多轮实验代码。通过这些代码可以看到检测任务、溯源任务和提交策略的逐步优化过程。
+
+| 优化方向 | 相关代码 | 说明 |
+| --- | --- | --- |
+| 传统 baseline | `src/train_detect_tfidf.py`, `src/train_detect_hashing.py`, `src/train_family_tfidf.py` | 使用 TF-IDF、Hashing 等传统特征建立对照实验，不作为最终主方法 |
+| 深度检测模型 | `src/train.py` | 使用 RoBERTa 微调完成 `label` 三分类，是最终检测主模型 |
+| 深度溯源模型 | `src/train_family.py` | 使用 RoBERTa 微调完成 `family` 八分类，是最终溯源主模型 |
+| 分层溯源实验 | `src/train_family_hierarchical.py` | 尝试将溯源任务拆成分层分类流程 |
+| 长文本分块实验 | `src/train_family_chunk.py` | 针对长文本截断问题，尝试 chunk 级建模 |
+| 溯源增强实验 | `src/train_family_advanced.py` | 对 family 溯源任务进行增强训练探索 |
+| 难例专家模型 | `src/train_family_hard_specialist.py` | 针对难区分类别训练 specialist 模型 |
+| 候选结果分析 | `src/predict_family_candidates.py` | 分析 family 候选预测结果，辅助溯源优化 |
+| 类别偏置调参 | `src/tune_detect_bias.py`, `src/predict_joint_roberta_bias.py` | 对检测类别偏置进行调节和提交修正 |
+| 集成实验 | `src/tune_detect_ensemble.py`, `src/predict_joint_detect_ensemble.py`, `src/evaluate_family_ensemble.py` | 尝试多模型集成、验证集搜索和联合提交 |
+
+最终线上分数从早期方案逐步提升到总分 `0.9611`。其中检测分数达到 `0.9859`，溯源分数达到 `0.8619`，说明主要提升来自 RoBERTa 长文本建模和 family 溯源任务的持续优化。
+
 ## 目录结构
 
 ```text
