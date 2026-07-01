@@ -1,0 +1,32 @@
+# Raw datasets and archives
+train+testA/
+train+testA.zip
+
+# Model weights and checkpoints
+outputs*/
+outputs/best_model/
+outputs/best_family_model/
+*.pth
+*.pt
+*.bin
+*.safetensors
+*.ckpt
+outputs/family_*_best.pkl
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE settings
+.idea/
+.vscode/
+
+# System files
+.DS_Store
+Thumbs.db
