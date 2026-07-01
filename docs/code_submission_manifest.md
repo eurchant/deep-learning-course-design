@@ -17,16 +17,16 @@
 | `src/evaluate.py` | 本地验证集评估 |
 | `src/utils.py` | 随机种子、日志、文件读写等公共工具函数 |
 
-## 二、高级探索代码
+## 二、对照实验与优化探索代码
 
-高级探索代码同样位于 `src/` 目录，用于记录模型迭代、误差修正、集成和溯源任务优化过程。
+以下代码同样位于 `src/` 目录，用于记录模型迭代、误差修正、传统 baseline、后处理调参和集成探索过程。其中 TF-IDF、SVM 等传统方法仅作为对照实验，不作为最终主方法；最终提交主方法仍为 RoBERTa 深度学习模型。
 
 | 文件 | 作用 |
 | --- | --- |
-| `src/train_family_hierarchical.py` | 分层溯源模型实验 |
-| `src/train_family_chunk.py` | 长文本分块溯源实验 |
-| `src/train_family_advanced.py` | 溯源模型增强实验 |
-| `src/train_family_hard_specialist.py` | 难分类别 specialist 模型实验 |
+| `src/train_family_hierarchical.py` | 传统特征分层溯源对照实验 |
+| `src/train_family_chunk.py` | 传统特征长文本分块对照实验 |
+| `src/train_family_advanced.py` | 传统特征溯源增强对照实验 |
+| `src/train_family_hard_specialist.py` | 传统特征难分类别 specialist 对照实验 |
 | `src/predict_family_candidates.py` | family 候选预测分析 |
 | `src/predict_joint_roberta_bias.py` | RoBERTa 预测结果偏置修正实验 |
 | `src/predict_joint_detect_ensemble.py` | 检测模型集成预测实验 |
@@ -67,4 +67,3 @@
 - `*.pth`
 - `*.ckpt`
 - `__pycache__/`
-
