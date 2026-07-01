@@ -18,12 +18,12 @@ from utils import ensure_dir, get_device, project_root, read_jsonl, set_seed, wr
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build submit.jsonl with RoBERTa detector bias and family model.")
     parser.add_argument("--test_file", default="train+testA/test_a_release.jsonl")
-    parser.add_argument("--model_dir", default="outputs/best_model")
+    parser.add_argument("--model_dir", default="outputs_en_roberta512/best_model")
     parser.add_argument("--family_model", default="outputs/family_model_wide_word_best.pkl")
     parser.add_argument("--bias_file", default="outputs/detect_bias.json")
-    parser.add_argument("--max_length", type=int, default=256)
+    parser.add_argument("--max_length", type=int, default=512)
     parser.add_argument("--batch_size", type=int, default=32)
-    parser.add_argument("--output_dir", default="outputs")
+    parser.add_argument("--output_dir", default="outputs_en_roberta512_family_bias")
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
 

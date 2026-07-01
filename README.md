@@ -130,7 +130,8 @@ python -u src\train_family.py --model_name roberta-base --train_file train+testA
 ## 生成联合提交文件
 
 ```powershell
-python -u src\predict_joint.py --test_file train+testA\test_a_release.jsonl --label_model_dir outputs_en_roberta512\best_model --family_model_dir outputs_en_family512\best_family_model --max_length 512 --batch_size 32 --output_dir outputs_en_roberta512_family_deep
+python -u src\predict.py --test_file train+testA\test_a_release.jsonl --model_dir outputs_en_roberta512\best_model --max_length 512 --batch_size 32 --output_dir outputs_en_roberta512_predict
+python -u src\predict_joint.py --test_file train+testA\test_a_release.jsonl --label_submit outputs_en_roberta512_predict\submit.jsonl --family_model_dir outputs_en_family512\best_family_model --max_length 512 --batch_size 32 --output_dir outputs_en_roberta512_family_deep
 ```
 
 生成的提交文件：
@@ -190,4 +191,3 @@ python scripts\check_submission_format.py outputs_en_roberta512_family_deep\subm
 - 训练输出：`outputs*/`
 - 模型权重：`*.bin`、`*.safetensors`、`*.pt`、`*.pth`、`*.ckpt`
 - Python 缓存：`__pycache__/`
-

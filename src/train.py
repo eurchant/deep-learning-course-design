@@ -20,13 +20,13 @@ from utils import ensure_dir, generate_label_profile, get_device, project_root, 
 
 def parse_args() -> TrainConfig:
     parser = argparse.ArgumentParser(description="Train a RoBERTa/BERT baseline for AIGC text detection.")
-    parser.add_argument("--model_name", default="hfl/chinese-roberta-wwm-ext")
+    parser.add_argument("--model_name", default="roberta-base")
     parser.add_argument("--train_file", default="train+testA/train.jsonl")
-    parser.add_argument("--max_length", type=int, default=256)
+    parser.add_argument("--max_length", type=int, default=512)
     parser.add_argument("--batch_size", type=int, default=16)
-    parser.add_argument("--epochs", type=int, default=3)
+    parser.add_argument("--epochs", type=int, default=4)
     parser.add_argument("--lr", type=float, default=2e-5)
-    parser.add_argument("--output_dir", default="outputs")
+    parser.add_argument("--output_dir", default="outputs_en_roberta512")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--val_size", type=float, default=0.2)
     parser.add_argument("--weight_decay", type=float, default=0.01)

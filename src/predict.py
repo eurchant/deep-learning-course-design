@@ -15,10 +15,10 @@ from utils import ensure_dir, get_device, project_root, read_jsonl, set_seed, wr
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Predict labels for test_a_release.jsonl.")
     parser.add_argument("--test_file", default="train+testA/test_a_release.jsonl")
-    parser.add_argument("--model_dir", default="outputs/best_model")
-    parser.add_argument("--max_length", type=int, default=256)
+    parser.add_argument("--model_dir", default="outputs_en_roberta512/best_model")
+    parser.add_argument("--max_length", type=int, default=512)
     parser.add_argument("--batch_size", type=int, default=32)
-    parser.add_argument("--output_dir", default="outputs")
+    parser.add_argument("--output_dir", default="outputs_en_roberta512_predict")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--window_mode", choices=["head", "head_tail", "sliding"], default="head")
     parser.add_argument("--stride", type=int, default=256)

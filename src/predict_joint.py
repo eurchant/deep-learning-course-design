@@ -17,11 +17,11 @@ from utils import ensure_dir, get_device, project_root, read_jsonl, set_seed, wr
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Merge detection labels with family attribution predictions.")
     parser.add_argument("--test_file", default="train+testA/test_a_release.jsonl")
-    parser.add_argument("--label_submit", default="outputs/submit_detection_only.jsonl")
-    parser.add_argument("--family_model_dir", default="outputs/best_family_model")
-    parser.add_argument("--max_length", type=int, default=256)
+    parser.add_argument("--label_submit", default="outputs_en_roberta512_predict/submit.jsonl")
+    parser.add_argument("--family_model_dir", default="outputs_en_family512/best_family_model")
+    parser.add_argument("--max_length", type=int, default=512)
     parser.add_argument("--batch_size", type=int, default=32)
-    parser.add_argument("--output_dir", default="outputs")
+    parser.add_argument("--output_dir", default="outputs_en_roberta512_family_deep")
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
 

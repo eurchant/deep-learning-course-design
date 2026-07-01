@@ -416,7 +416,7 @@ def write_report(infos: list[FileInfo]) -> None:
 
     lines.append("## 后续建议采用的深度学习 baseline 方案")
     lines.append("- 使用本地 PyTorch + Transformers，不调用任何在线闭源大模型 API。")
-    lines.append("- 默认使用 `hfl/chinese-roberta-wwm-ext` 或 `bert-base-chinese` 做文本分类微调。")
+    lines.append("- 最终使用 `roberta-base` 做文本分类微调，检测和溯源任务均采用 `max_length=512`。")
     lines.append("- 自动按训练集标签建立 `label2id.json` 与 `id2label.json`，避免硬编码错误标签。")
     lines.append("- 默认按 8:2 从训练集分层划分验证集，使用 accuracy 与 macro-F1 评估。")
     lines.append("- 在确认提交样例前，不固定最终 `submit.jsonl` 字段格式。")

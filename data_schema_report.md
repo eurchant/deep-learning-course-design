@@ -142,9 +142,11 @@
 - `method`、`family`、`model` 是否为溯源任务目标字段，需要人工确认官方说明。
 - 当前未发现提交样例，提交文件字段顺序、是否需要 `source`/`model_family` 等字段，需要人工确认。
 
-## 后续建议采用的深度学习 baseline 方案
+## 最终采用的深度学习方案
 - 使用本地 PyTorch + Transformers，不调用任何在线闭源大模型 API。
-- 默认使用 `hfl/chinese-roberta-wwm-ext` 或 `bert-base-chinese` 做文本分类微调。
+- 检测任务最终采用 `roberta-base` 进行三分类微调，最大长度设置为 512。
+- 溯源任务最终采用 `roberta-base` 进行八分类微调，最大长度设置为 512。
 - 自动按训练集标签建立 `label2id.json` 与 `id2label.json`，避免硬编码错误标签。
 - 默认按 8:2 从训练集分层划分验证集，使用 accuracy 与 macro-F1 评估。
+- 最终线上成绩为：总分 0.9611，检测分数 0.9859，溯源分数 0.8619。
 - 在确认提交样例前，不固定最终 `submit.jsonl` 字段格式。

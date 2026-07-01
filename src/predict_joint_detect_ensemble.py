@@ -19,9 +19,9 @@ from utils import ensure_dir, get_device, project_root, read_jsonl, set_seed, wr
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build submit.jsonl with a detector ensemble and a family model.")
     parser.add_argument("--test_file", default="train+testA/test_a_release.jsonl")
-    parser.add_argument("--model_a", default="outputs/best_model")
+    parser.add_argument("--model_a", default="outputs_en_roberta512/best_model")
     parser.add_argument("--model_b", default="outputs_roberta512/best_model")
-    parser.add_argument("--max_length_a", type=int, default=256)
+    parser.add_argument("--max_length_a", type=int, default=512)
     parser.add_argument("--max_length_b", type=int, default=512)
     parser.add_argument("--batch_size_a", type=int, default=32)
     parser.add_argument("--batch_size_b", type=int, default=16)
