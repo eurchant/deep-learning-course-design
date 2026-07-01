@@ -1,81 +1,55 @@
 # 实验结果总结
 
-## 本次训练概况
+## 任务概况
 
-- 任务类型：AIGC 文本三分类
-- 训练集：`train+testA/train.jsonl`
-- 测试集：`train+testA/test_a_release.jsonl`
-- 验证集划分：从训练集按 `label` 分层划分 20%
-- 随机种子：42
-- 训练轮数：3
-- 最佳模型选择指标：验证集 `val_macro_f1`
+本项目面向天池 AIGC 文本检测相关赛题，完成两个子任务：
 
-## 关键指标
+- 检测任务：预测文本类别 `label`。
+- 溯源任务：对机器生成文本预测生成来源 `family`。
 
-训练日志中的最佳 epoch 为第 3 轮：
+最终主方法为 RoBERTa 预训练语言模型微调，属于深度学习文本分类方法。
 
-| 指标 | 数值 |
+## 最终线上成绩
+
+| 指标 | 分数 |
 | --- | ---: |
-| accuracy | 0.9072 |
-| macro_f1 | 0.9079 |
-| train_loss | 0.1849 |
-| val_loss | 0.3012 |
+| 总分 | 0.9611 |
+| 检测分数 | 0.9859 |
+| 溯源分数 | 0.8619 |
 
-使用 `outputs/best_model/` 对固定验证集重新评估得到：
-
-| 指标 | 数值 |
-| --- | ---: |
-| accuracy | 0.9072 |
-| macro_f1 | 0.9079 |
-| loss | 0.3014 |
-
-## 分类报告摘要
-
-| label | precision | recall | f1-score | support |
-| ---: | ---: | ---: | ---: | ---: |
-| 0 | 0.8584 | 0.8944 | 0.8760 | 6,400 |
-| 1 | 0.9689 | 0.9877 | 0.9782 | 6,400 |
-| 2 | 0.8956 | 0.8451 | 0.8696 | 6,960 |
-
-完整分类报告位置：`outputs/classification_report.txt`
-
-## 模型保存位置
-
-最佳模型保存于：
+最终提交文件：
 
 ```text
-outputs/best_model/
+outputs_en_roberta512_family_deep/submit.jsonl
 ```
 
-目录内容包括：
+## 最终模型
 
-- `config.json`
-- `model.safetensors`
-- `tokenizer.json`
-- `tokenizer_config.json`
+| 任务 | 模型 | 本地验证指标 | 线上指标 |
+| --- | --- | ---: | ---: |
+| 检测任务 | RoBERTa 三分类 | val macro-F1 0.9835 | 0.9859 |
+| 溯源任务 | RoBERTa 八分类 | val macro-F1 0.8586 | 0.8619 |
 
-## 预测文件位置
+模型目录：
 
-测试集预测结果已生成：
+```text
+outputs_en_roberta512/best_model
+outputs_en_family512/best_family_model
+```
 
-| 文件 | 说明 |
-| --- | --- |
-| `outputs/submit.jsonl` | 12,350 条 `{id, label}` 预测结果 |
-| `outputs/submit_label_only.txt` | 12,350 行标签 |
-| `outputs/predict_preview.csv` | 前 100 条预测预览 |
+## 实验迭代过程
 
-## 图表文件位置
+项目并非一次训练完成，而是经过多轮模型调整和对比后确定最终方案：
 
-| 文件 | 说明 |
-| --- | --- |
-| `outputs/figures/loss_curve.png` | 训练/验证 loss 曲线 |
-| `outputs/figures/accuracy_curve.png` | 验证集 accuracy 曲线 |
-| `outputs/figures/f1_curve.png` | 验证集 macro-F1 曲线 |
-| `outputs/figures/confusion_matrix.png` | 验证集混淆矩阵 |
+| 阶段 | 方法 | 主要结果 |
+| --- | --- | --- |
+| 初始 baseline | 传统特征与简单分类器 | 用于理解数据和建立对照 |
+| 检测模型优化 | RoBERTa 512 长度输入微调 | 检测线上分数达到 0.9859 |
+| 溯源方案 A | hierarchical 溯源 | 线上溯源分数 0.8436 |
+| 溯源方案 B | RoBERTa 深度溯源八分类 | 线上溯源分数提升到 0.8619 |
+| 最终提交 | RoBERTa 检测 + RoBERTa 溯源 | 总分达到 0.9611 |
 
-## 结果分析
+## 结论
 
-第 1 至第 3 轮训练中，验证集 accuracy 从 0.8859 提升至 0.9072，macro-F1 从 0.8878 提升至 0.9079，说明模型在三分类任务上持续获得更好的整体判别能力。第 3 轮的训练损失继续下降，但验证损失较第 2 轮略有升高，提示后续若继续训练应关注过拟合，可考虑早停、权重衰减、学习率调整或更稳健的验证策略。
-
-从分类报告看，label 1 的识别效果最好，F1 达到 0.9782；label 0 和 label 2 的 F1 分别为 0.8760 和 0.8696，是后续错误分析和改进的重点。
+检测任务已经取得较高分数，主要提升来自 RoBERTa 对长文本语义和风格信息的建模能力。溯源任务难度更高，因为不同生成模型之间的文本风格差异更细。最终将溯源部分替换为 RoBERTa 深度学习八分类模型后，线上溯源分数从 0.8436 提升到 0.8619，总分从 0.9574 提升到 0.9611。
 

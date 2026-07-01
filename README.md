@@ -1,227 +1,193 @@
-# 基于 RoBERTa/BERT 的大模型生成文本检测课程设计
+# 基于 RoBERTa 的 AIGC 文本检测与生成来源溯源系统
 
-本项目面向 CCKS2026 AIGC Detection 相关任务，完成“深度学习”课程设计中的大模型生成文本检测实验。任务目标是根据输入文本判断其所属的 3 个原始标签类别，并生成可复现的训练、评估、预测与实验材料。
+本仓库为“深度学习 B 课程设计”源代码仓库，项目选题来自天池平台 AIGC 文本检测相关赛题。项目采用深度学习方法完成，核心模型为 RoBERTa 预训练语言模型微调，完成 AIGC 文本检测和生成来源溯源两个任务。
 
-项目全流程只使用本地训练与推理脚本，不调用 ChatGPT、通义千问、DeepSeek、Kimi 等在线闭源大模型 API；原始数据集保持只读，不在训练或材料生成过程中修改。
+## 项目任务
 
-## 项目背景
+本项目包含两个分类任务：
 
-大语言模型生成文本越来越接近人类写作，给内容真实性识别、学术诚信审核、新闻与社交媒体治理带来新的技术挑战。AIGC 文本检测可以被建模为文本分类问题：模型读取一段文本，输出其更可能属于人工撰写、机器生成或其他混合/改写来源相关类别的标签。本课程设计以官方给定的原始 `label` 编号为监督信号，重点实现一个清晰、可复现的深度学习文本分类 baseline。
+1. AIGC 文本检测：对输入文本进行三分类，预测 `label`。
+2. 生成来源溯源：对机器生成文本进一步进行八分类，预测 `family`。
 
-## 数据说明
+最终提交文件为 JSONL 格式，每行包含样本 `id`、检测标签 `label` 和溯源类别 `family`。
 
-数据位于 `train+testA/` 目录：
+## 深度学习方法
 
-| 文件 | 说明 | 样本数 |
-| --- | --- | ---: |
-| `train+testA/train.jsonl` | 训练集，包含文本和标签 | 98,800 |
-| `train+testA/test_a_release.jsonl` | 测试集，仅包含文本和 id | 12,350 |
+本项目最终主方法为 RoBERTa 微调：
 
-训练集字段包括 `id`、`text`、`label`、`split`、`method`；测试集字段包括 `id`、`text`、`split`。训练文本长度最短 264 字符，最长 5,783 字符，平均约 1,595.33 字符。
+- 检测任务：使用 `roberta-base` 进行三分类微调。
+- 溯源任务：使用 `roberta-base` 进行八分类微调。
+- 优化器：AdamW。
+- 主要评价指标：macro-F1。
+- 最优模型选择：根据验证集 macro-F1 保存最佳 checkpoint。
 
-训练集标签分布：
+项目中也保留了部分 TF-IDF、SVM、分层溯源、长文本分块、类别偏置调整和集成实验代码，作为模型优化过程与对比实验记录。最终线上提交采用 RoBERTa 深度学习模型结果。
 
-| label | 样本数 |
+## 最终成绩
+
+最终最高线上提交结果如下：
+
+| 指标 | 分数 |
 | --- | ---: |
-| 0 | 32,000 |
-| 1 | 32,000 |
-| 2 | 34,800 |
+| 总分 | 0.9611 |
+| 检测分数 | 0.9859 |
+| 溯源分数 | 0.8619 |
 
-说明：代码不强行改写标签语义，所有训练、评估和提交文件均沿用原始 `label` 编号。
+最终采用的模型路径为：
 
-## 模型方法
-
-本项目将任务建模为三分类文本分类问题。主要流程如下：
-
-1. 使用 Hugging Face `AutoTokenizer` 对 `text` 字段进行分词、截断与定长 padding。
-2. 使用 `AutoModelForSequenceClassification` 加载中文 RoBERTa/BERT 预训练模型。
-3. 在 `[CLS]` 表示上连接分类头，输出 3 个类别的 logits。
-4. 使用交叉熵损失进行微调。
-5. 每个 epoch 后在固定验证集上计算 loss、accuracy 和 macro-F1，并保存 macro-F1 最优的模型。
-
-默认训练命令使用：
-
-```text
-hfl/chinese-roberta-wwm-ext
-```
-
-最终保存的最佳模型配置显示为 `BertForSequenceClassification`，分类类别数为 3。
-
-## 训练参数
-
-| 参数 | 取值 |
+| 任务 | 模型目录 |
 | --- | --- |
-| 随机种子 | 42 |
-| 验证集比例 | 0.2 |
-| 划分方式 | stratified split |
-| max_length | 256 |
-| batch_size | 16 |
-| epochs | 3 |
-| learning_rate | 2e-5 |
-| optimizer | AdamW |
-| scheduler | linear warmup/decay |
-| warmup_ratio | 0.06 |
-| gradient clipping | 1.0 |
-| GPU fp16 | CUDA 可用时启用 |
+| 检测模型 | `outputs_en_roberta512/best_model` |
+| 溯源模型 | `outputs_en_family512/best_family_model` |
+| 最终提交文件 | `outputs_en_roberta512_family_deep/submit.jsonl` |
 
-## 实验结果
-
-训练日志见 `outputs/logs/train_log.csv`。
-
-| epoch | train_loss | val_loss | val_accuracy | val_macro_f1 |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 0.4319 | 0.2792 | 0.8859 | 0.8878 |
-| 2 | 0.2502 | 0.2775 | 0.8995 | 0.9000 |
-| 3 | 0.1849 | 0.3012 | 0.9072 | 0.9079 |
-
-最佳 epoch 为第 3 轮，验证集 macro-F1 为 0.9079，accuracy 为 0.9072。使用 `outputs/best_model/` 重新评估固定验证集得到：
-
-```text
-accuracy  = 0.9072
-macro_f1  = 0.9079
-val_loss  = 0.3014
-```
-
-分类报告见 `outputs/classification_report.txt`，混淆矩阵见 `outputs/figures/confusion_matrix.png`。训练曲线包括：
-
-- `outputs/figures/loss_curve.png`
-- `outputs/figures/accuracy_curve.png`
-- `outputs/figures/f1_curve.png`
-
-测试集预测结果：
-
-- `outputs/submit.jsonl`：包含 12,350 条 `{id, label}` 预测。
-- `outputs/submit_label_only.txt`：每行一个预测标签，共 12,350 行。
-- `outputs/predict_preview.csv`：前 100 条预测预览。
+说明：模型权重、训练输出和比赛数据未上传到仓库，仓库仅保留源代码和实验说明。
 
 ## 目录结构
 
 ```text
 .
-├── src/
-│   ├── train.py
-│   ├── train_family.py
-│   ├── evaluate.py
-│   ├── predict.py
-│   ├── predict_joint.py
-│   ├── dataset.py
-│   ├── config.py
-│   └── utils.py
-├── scripts/
-│   ├── inspect_data.py
-│   ├── generate_label_profile.py
-│   └── generate_course_materials.py
-├── docs/
-│   ├── label_profile.md
-│   ├── course_design_ppt_outline.md
-│   └── experiment_summary.md
-├── outputs/
-│   ├── best_model/
-│   ├── figures/
-│   ├── logs/
-│   ├── classification_report.txt
-│   ├── submit.jsonl
-│   ├── submit_label_only.txt
-│   └── predict_preview.csv
-└── train+testA/
-    ├── train.jsonl
-    └── test_a_release.jsonl
+├─ README.md
+├─ requirements.txt
+├─ data_schema_report.md
+├─ src/
+│  ├─ config.py
+│  ├─ dataset.py
+│  ├─ evaluate.py
+│  ├─ train.py
+│  ├─ train_family.py
+│  ├─ predict.py
+│  ├─ predict_joint.py
+│  ├─ utils.py
+│  ├─ train_family_hierarchical.py
+│  ├─ train_family_chunk.py
+│  ├─ train_family_advanced.py
+│  ├─ train_family_hard_specialist.py
+│  ├─ predict_family_candidates.py
+│  ├─ predict_joint_roberta_bias.py
+│  ├─ tune_detect_bias.py
+│  └─ tune_detect_ensemble.py
+├─ scripts/
+│  ├─ inspect_data.py
+│  ├─ check_submission_format.py
+│  ├─ make_submit_with_family.py
+│  └─ generate_label_profile.py
+└─ docs/
+   ├─ code_submission_manifest.md
+   ├─ experiment_summary.md
+   ├─ final_checklist.md
+   └─ label_profile.md
 ```
 
-## 复现命令
-
-安装依赖：
+## 环境依赖
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-训练：
+主要依赖包括：
 
-```powershell
-python src\train.py `
-  --model_name hfl/chinese-roberta-wwm-ext `
-  --train_file train+testA\train.jsonl `
-  --max_length 256 `
-  --batch_size 16 `
-  --epochs 3 `
-  --lr 2e-5 `
-  --output_dir outputs
+- PyTorch
+- Transformers
+- scikit-learn
+- pandas
+- numpy
+- tqdm
+
+## 数据目录
+
+比赛数据需从天池平台下载后放到本地：
+
+```text
+train+testA/
+├─ train.jsonl
+└─ test_a_release.jsonl
 ```
 
-评估：
+其中：
+
+- `train.jsonl`：训练集，包含文本、`label`、`family` 等字段。
+- `test_a_release.jsonl`：测试集，包含文本和 `id`。
+
+由于数据集属于比赛数据，本仓库不上传原始数据文件。
+
+## 训练检测模型
 
 ```powershell
-python src\evaluate.py `
-  --train_file train+testA\train.jsonl `
-  --model_dir outputs\best_model `
-  --max_length 256 `
-  --batch_size 32 `
-  --output_dir outputs
+python -u src\train.py --model_name roberta-base --train_file train+testA\train.jsonl --max_length 512 --batch_size 16 --epochs 4 --lr 2e-5 --output_dir outputs_en_roberta512 --seed 42
 ```
 
-预测：
+检测模型用于预测 `label`，最终线上检测分数达到 `0.9859`。
+
+## 训练溯源模型
 
 ```powershell
-python src\predict.py `
-  --test_file train+testA\test_a_release.jsonl `
-  --model_dir outputs\best_model `
-  --max_length 256 `
-  --batch_size 32 `
-  --output_dir outputs
+python -u src\train_family.py --model_name roberta-base --train_file train+testA\train.jsonl --base_model_dir outputs_en_roberta512\best_model --max_length 512 --batch_size 16 --epochs 4 --lr 2e-5 --output_dir outputs_en_family512 --seed 42
 ```
 
-训练 family 溯源模型：
+溯源模型用于预测 `family`，最终线上溯源分数达到 `0.8619`。
+
+## 生成联合提交文件
 
 ```powershell
-python src\train_family.py `
-  --train_file train+testA\train.jsonl `
-  --base_model_dir outputs\best_model `
-  --max_length 256 `
-  --batch_size 16 `
-  --epochs 2 `
-  --lr 2e-5 `
-  --output_dir outputs
+python -u src\predict_joint.py --test_file train+testA\test_a_release.jsonl --label_model_dir outputs_en_roberta512\best_model --family_model_dir outputs_en_family512\best_family_model --max_length 512 --batch_size 32 --output_dir outputs_en_roberta512_family_deep
 ```
 
-生成检测+溯源联合提交文件：
+生成的提交文件：
+
+```text
+outputs_en_roberta512_family_deep/submit.jsonl
+```
+
+## 检查提交文件格式
 
 ```powershell
-python src\predict_joint.py `
-  --test_file train+testA\test_a_release.jsonl `
-  --label_submit outputs\submit_detection_only.jsonl `
-  --family_model_dir outputs\best_family_model `
-  --max_length 256 `
-  --batch_size 32 `
-  --output_dir outputs
+python scripts\check_submission_format.py outputs_en_roberta512_family_deep\submit.jsonl
 ```
 
-生成课程设计图表和数据统计：
+## 代码说明
 
-```powershell
-python scripts\generate_course_materials.py
-```
+### 主代码
 
-## 输出文件说明
-
-| 文件/目录 | 说明 |
+| 文件 | 作用 |
 | --- | --- |
-| `outputs/best_model/` | 验证集 macro-F1 最优模型与 tokenizer |
-| `outputs/best_family_model/` | label=1 样本的 family 溯源模型与 tokenizer |
-| `outputs/logs/train_log.csv` | 每个 epoch 的训练与验证指标 |
-| `outputs/logs/family_train_log.csv` | family 溯源模型训练日志 |
-| `outputs/logs/dataset_stats.json` | 课程材料用数据统计 |
-| `outputs/classification_report.txt` | 验证集分类报告 |
-| `outputs/figures/loss_curve.png` | loss 曲线 |
-| `outputs/figures/accuracy_curve.png` | accuracy 曲线 |
-| `outputs/figures/f1_curve.png` | macro-F1 曲线 |
-| `outputs/figures/confusion_matrix.png` | 验证集混淆矩阵 |
-| `outputs/submit.jsonl` | 测试集预测提交文件 |
-| `outputs/submit_detection_only.jsonl` | 仅检测标签的预测备份 |
-| `outputs/predict_preview.csv` | 测试集预测预览 |
+| `src/train.py` | 训练 RoBERTa 检测模型 |
+| `src/train_family.py` | 训练 RoBERTa 溯源模型 |
+| `src/predict.py` | 单模型预测 |
+| `src/predict_joint.py` | 检测与溯源联合预测 |
+| `src/dataset.py` | 数据读取、编码和 Dataset 构建 |
+| `src/evaluate.py` | 本地验证集评估 |
+| `src/utils.py` | 随机种子、日志、文件读写等工具函数 |
+
+### 高级探索代码
+
+| 文件 | 作用 |
+| --- | --- |
+| `src/train_family_hierarchical.py` | 分层溯源实验 |
+| `src/train_family_chunk.py` | 长文本分块实验 |
+| `src/train_family_advanced.py` | 溯源增强实验 |
+| `src/train_family_hard_specialist.py` | 难分类别专家模型实验 |
+| `src/predict_family_candidates.py` | family 候选结果分析 |
+| `src/predict_joint_roberta_bias.py` | RoBERTa 预测偏置修正实验 |
+| `src/tune_detect_bias.py` | 检测任务类别偏置调参 |
+| `src/tune_detect_ensemble.py` | 检测模型集成调参 |
+
+### 辅助脚本
+
+| 文件 | 作用 |
+| --- | --- |
+| `scripts/inspect_data.py` | 数据字段和标签分布检查 |
+| `scripts/check_submission_format.py` | 提交文件格式检查 |
+| `scripts/make_submit_with_family.py` | 辅助生成带 family 的提交文件 |
+| `scripts/generate_label_profile.py` | 标签统计说明生成 |
 
 ## 仓库说明
 
-本仓库用于提交“基于 RoBERTa 的大模型生成文本检测及溯源模型设计与实现”课程设计代码和实验材料，不上传原始数据集和模型权重文件。原始数据集需从天池平台下载，并按 README 中的数据目录结构放置到本地 `train+testA/`。
+本仓库用于提交课程设计源代码。为了控制仓库体积并避免上传比赛数据，以下内容未提交：
 
-训练完成后，模型默认保存到 `outputs/best_model/`。由于模型权重文件较大，Gitee 仓库仅保留源代码、实验日志、图表和预测结果，便于课程设计展示和结果复核。
+- 原始数据集：`train+testA/`
+- 数据压缩包：`train+testA.zip`
+- 训练输出：`outputs*/`
+- 模型权重：`*.bin`、`*.safetensors`、`*.pt`、`*.pth`、`*.ckpt`
+- Python 缓存：`__pycache__/`
+
