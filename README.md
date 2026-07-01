@@ -43,6 +43,25 @@
 
 说明：模型权重、训练输出和比赛数据未上传到仓库，仓库仅保留源代码和实验说明。
 
+## 训练结果与可视化
+
+仓库中保留了最终 RoBERTa 深度学习方案的轻量级实验结果，便于查看训练过程和复核最终成绩：
+
+| 目录/文件 | 说明 |
+| --- | --- |
+| `docs/results/detection_train_log.csv` | 检测模型训练日志 |
+| `docs/results/family_train_log.csv` | 溯源模型训练日志 |
+| `docs/results/final_score_summary.md` | 最佳训练结果与线上成绩汇总 |
+| `docs/results/joint_submit_preview.csv` | 最终联合提交文件前 100 条预览 |
+| `docs/results/submit_preview_50.jsonl` | 最终提交文件前 50 条 JSONL 预览 |
+| `docs/results/final_submit.jsonl` | 最终线上提交文件完整副本 |
+| `docs/figures/detection_training_curve.png` | 检测模型训练曲线 |
+| `docs/figures/family_training_curve.png` | 溯源模型训练曲线 |
+| `docs/model_configs/detection_config.json` | 检测模型结构配置 |
+| `docs/model_configs/family_config.json` | 溯源模型结构配置 |
+
+以上文件不包含原始训练数据和模型权重，只用于展示训练过程、评估指标、预测结果和模型结构。
+
 ## 模型迭代与优化过程
 
 本项目不是一次训练得到最终结果，而是保留了从 baseline 到最终 RoBERTa 深度学习方案的多轮实验代码。通过这些代码可以看到检测任务、溯源任务和提交策略的逐步优化过程。

@@ -54,7 +54,22 @@
 | `data_schema_report.md` | 数据字段和标签说明 |
 | `.gitignore` | 忽略数据、模型权重、训练输出和缓存文件 |
 
-## 五、未提交内容说明
+## 五、训练结果与可视化文件
+
+| 文件 | 作用 |
+| --- | --- |
+| `docs/results/detection_train_log.csv` | 检测模型训练日志 |
+| `docs/results/family_train_log.csv` | 溯源模型训练日志 |
+| `docs/results/final_score_summary.md` | 最终成绩和文件说明 |
+| `docs/results/joint_submit_preview.csv` | 最终提交结果预览 |
+| `docs/results/submit_preview_50.jsonl` | JSONL 提交格式预览 |
+| `docs/results/final_submit.jsonl` | 最终线上提交文件完整副本 |
+| `docs/figures/detection_training_curve.png` | 检测模型训练曲线 |
+| `docs/figures/family_training_curve.png` | 溯源模型训练曲线 |
+| `docs/model_configs/detection_config.json` | 检测模型结构配置 |
+| `docs/model_configs/family_config.json` | 溯源模型结构配置 |
+
+## 六、未提交内容说明
 
 以下内容体积较大或涉及比赛数据，不放入源代码仓库：
 
